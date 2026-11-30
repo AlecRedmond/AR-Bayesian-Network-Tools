@@ -1,5 +1,6 @@
 package io.github.alecredmond.export.probabilitytables;
 
+import io.github.alecredmond.exceptions.ProbabilityTableRequestException;
 import io.github.alecredmond.export.node.Node;
 import io.github.alecredmond.export.node.NodeState;
 import io.github.alecredmond.export.probabilitytables.tableentry.TableEntry;
@@ -77,36 +78,96 @@ public interface ProbabilityTable {
   double[] getProbabilities();
 
   /**
-   * Returns the probability associated with all the given states in the form {@code
-   * P(e1,...,en|c1,...,cm)}, where {@code e1,...,en} are the event states and {@code c1,...,cm} are
-   * the condition states. The input collection {@code {e1,...,en,c1,...,cm}} is not required to be
-   * ordered.
+   * Returns the index in the probability array associated with all the given states. This should be
+   * one state per node {@code P(e1,...,en|c1,...,cm)}, where {@code e1,...,en} are states of event
+   * nodes {@code E1..En} and {@code c1,...,cm} states of condition nodes {@code C1..Cm}. The input
+   * collection {@code {e1,...,en,c1,...,cm}} is not required to be ordered, and states of nodes not
+   * present in this table are filtered.
    *
    * <p><b>This method is affected by Safe Mode.</b> When Safe Mode is enabled, this requires one
-   * {@link NodeState} for every {@link Node} within the table, otherwise {@code null} is returned.
+   * {@link NodeState} for every {@link Node} within the table. With safe mode disabled, the partial
+   * indexes for each state are summed and returned. In this case, the lowest valid index for these
+   * states will be returned, assuming there is <=1 state per node. When there is >1 state per node,
+   * this will result in undefined behavior.
+   *
+   * <p>With safe mode disabled, this can be leveraged to access the slice of event states in a CPT
+   * under a specific permutation of conditioning states. As event nodes are always at the end of
+   * the ordered array in the {@link ProbabilityVector}, this index will correspond to {@code
+   * P(E=e0|C=input)}, with the subsequent {@code n - 1} indexes (where {@code n} is the number of
+   * states in the event node) addressing {@code P(E=e1|C=input)...P(E=en-1|C=input)}.
    *
    * @param states all states to be queried
-   * @return the probability associated with the input states, or {@code null} if Safe Mode
-   *     validation fails
+   * @return the index in the probability array associated with the input states.
+   * @throws ProbabilityTableRequestException if safe mode validation fails.
    */
-  default Double getProbability(NodeState... states) {
+  default int getIndex(NodeState... states) {
+    return getIndex(Arrays.asList(states));
+  }
+
+  /**
+   * Returns the index in the probability array associated with all the given states. This should be
+   * one state per node {@code P(e1,...,en|c1,...,cm)}, where {@code e1,...,en} are states of event
+   * nodes {@code E1..En} and {@code c1,...,cm} states of condition nodes {@code C1..Cm}. The input
+   * collection {@code {e1,...,en,c1,...,cm}} is not required to be ordered, and states of nodes not
+   * present in this table are filtered.
+   *
+   * <p><b>This method is affected by Safe Mode.</b> When Safe Mode is enabled, this requires one
+   * {@link NodeState} for every {@link Node} within the table. With safe mode disabled, the partial
+   * indexes for each state are summed and returned. In this case, the lowest valid index for these
+   * states will be returned, assuming there is <=1 state per node. When there is >1 state per node,
+   * this will result in undefined behavior.
+   *
+   * <p>With safe mode disabled, this can be leveraged to access the slice of event states in a CPT
+   * under a specific permutation of conditioning states. As event nodes are always at the end of
+   * the ordered array in the {@link ProbabilityVector}, this index will correspond to {@code
+   * P(E=e0|C=input)}, with the subsequent {@code n - 1} indexes (where {@code n} is the number of
+   * states in the event node) addressing {@code P(E=e1|C=input)...P(E=en-1|C=input)}.
+   *
+   * @param states all states to be queried
+   * @return the index in the probability array associated with the input states
+   * @throws ProbabilityTableRequestException if safe mode validation fails
+   */
+  int getIndex(Collection<NodeState> states);
+
+  /**
+   * Returns the probability associated with all the given states. This should be one state per node
+   * {@code P(e1,...,en|c1,...,cm)}, where {@code e1,...,en} are states of event nodes {@code
+   * E1..En} and {@code c1,...,cm} states of condition nodes {@code C1..Cm}. The input collection
+   * {@code {e1,...,en,c1,...,cm}} is not required to be ordered, and states of nodes not present in
+   * this table are filtered.
+   *
+   * <p><b>This method is affected by Safe Mode.</b> When Safe Mode is enabled, this requires one
+   * {@link NodeState} for every {@link Node} within the table. With safe mode disabled, the partial
+   * indexes for each state are summed and the probability at that index returned. In this case, the
+   * lowest valid index for these states will be returned, assuming there is <=1 state per node.
+   * When there is >1 state per node, this will result in undefined behavior.
+   *
+   * @param states all states to be queried
+   * @return the probability associated with the input states
+   * @throws ProbabilityTableRequestException if safe mode validation fails
+   */
+  default double getProbability(NodeState... states) {
     return getProbability(Arrays.asList(states));
   }
 
   /**
-   * Returns the probability associated with all the given states in the form {@code
-   * P(e1,...,en|c1,...,cm)}, where {@code e1,...,en} are the event states and {@code c1,...,cm} are
-   * the condition states. The input collection {@code {e1,...,en,c1,...,cm}} is not required to be
-   * ordered.
+   * Returns the probability associated with all the given states. This should be one state per node
+   * {@code P(e1,...,en|c1,...,cm)}, where {@code e1,...,en} are states of event nodes {@code
+   * E1..En} and {@code c1,...,cm} states of condition nodes {@code C1..Cm}. The input collection
+   * {@code {e1,...,en,c1,...,cm}} is not required to be ordered, and states of nodes not present in
+   * this table are filtered.
    *
    * <p><b>This method is affected by Safe Mode.</b> When Safe Mode is enabled, this requires one
-   * {@link NodeState} for every {@link Node} within the table, otherwise {@code null} is returned.
+   * {@link NodeState} for every {@link Node} within the table. With safe mode disabled, the partial
+   * indexes for each state are summed and the probability at that index returned. In this case, the
+   * lowest valid index for these states will be returned, assuming there is <=1 state per node.
+   * When there is >1 state per node, this will result in undefined behavior.
    *
-   * @param states the collection of all states to be queried
-   * @return the probability associated with the input states, or {@code null} if Safe Mode
-   *     validation fails
+   * @param states all states to be queried
+   * @return the probability associated with the input states
+   * @throws ProbabilityTableRequestException if safe mode validation fails
    */
-  Double getProbability(Collection<NodeState> states);
+  double getProbability(Collection<NodeState> states);
 
   /**
    * Returns the {@link NodeState}s that the specified index of the probability array represents.

@@ -30,18 +30,6 @@ public interface RootNodeTable extends NetworkTable {
   RootNodeTable copyTable();
 
   /**
-   * Returns the probability associated with a state of {@link #getNetworkNode()} in the form {@code
-   * P(X=x)}, where {@code X} is the root node and {@code x} is one of its possible states.
-   *
-   * <p><b>This method is affected by Safe Mode.</b> When Safe Mode is enabled, the given {@link
-   * NodeState} must be in the state list of the root node, otherwise {@code null} is returned.
-   *
-   * @param state the state of the root node to be queried
-   * @return the probability of the specified state, or {@code null} if Safe Mode validation fails
-   */
-  Double getProbability(NodeState state);
-
-  /**
    * Returns a map of each {@link NodeState} of the root {@link Node}, paired to its associated
    * probability value {@code P(X=x)}. The map is a {@link LinkedHashMap} that maintains the same
    * order as the {@code NodeState} list of the root node.
