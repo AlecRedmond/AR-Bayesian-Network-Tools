@@ -50,20 +50,6 @@ public interface ObservedTable extends CloneableTable<ObservedTable> {
   ObservedTable copyTable();
 
   /**
-   * Returns the probability associated with a state of {@link #getMeasuredNode()} in the form
-   * {@code P(X=x|Obs)}, where {@code X} is the measured node, {@code x} is one of its possible
-   * states, and {@code Obs} is the set of observations currently active on the {@link
-   * InferenceEngine}.
-   *
-   * <p><b>This method is affected by Safe Mode.</b> When Safe Mode is enabled, the given {@link
-   * NodeState} must be in the state list of the measured node, otherwise {@code null} is returned.
-   *
-   * @param state the state of the measured node to be queried
-   * @return the probability of the specified state, or {@code null} if Safe Mode validation fails
-   */
-  Double getProbability(NodeState state);
-
-  /**
    * Returns a map of each {@link NodeState} of the measured {@link Node}, paired to its associated
    * probability value {@code P(X=x|Obs)}. The map is a {@link LinkedHashMap} that maintains the
    * same order as the {@code NodeState} list of the measured node.

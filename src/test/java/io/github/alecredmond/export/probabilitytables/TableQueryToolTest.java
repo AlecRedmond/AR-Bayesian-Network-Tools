@@ -3,11 +3,13 @@ package io.github.alecredmond.export.probabilitytables;
 import static io.github.alecredmond.TestConfigs.DOUBLE_EQUALITY;
 import static org.junit.jupiter.api.Assertions.*;
 
+import io.github.alecredmond.exceptions.ProbabilityTableRequestException;
 import io.github.alecredmond.export.network.BayesianNetwork;
 import io.github.alecredmond.export.node.Node;
 import io.github.alecredmond.export.node.NodeState;
 import io.github.alecredmond.export.probabilitytables.tableentry.CptEntry;
 import io.github.alecredmond.export.probabilitytables.tableentry.CptRow;
+import io.github.alecredmond.export.probabilitytables.tableentry.TableEntry;
 import io.github.alecredmond.export.solver.constraint.ProbabilityConstraint;
 import io.github.alecredmond.internal.method.node.NodeUtils;
 import io.github.alecredmond.internal.method.probabilitytables.probabilityvector.ProbabilityVectorFactory;
@@ -180,7 +182,9 @@ class TableQueryToolTest {
     eventStates.forEach(
         state -> {
           assertTrue(networkTable.getConditionalProb(List.of(state)).isEmpty());
-          assertNull(networkTable.getProbability(List.of(state)));
+          assertThrows(
+              ProbabilityTableRequestException.class,
+              () -> networkTable.getProbability(List.of(state)));
         });
     networkTable.setSafeMode(false);
     IntStream.range(0, eventStates.size())
@@ -243,17 +247,51 @@ class TableQueryToolTest {
         double probabilityA = networkTable.getProbability(stateSet);
         double probabilityB = networkTable.getProbability(allInTable);
         assertEquals(probabilityA, probabilityB, DOUBLE_EQUALITY);
-        assertNotNull(networkTable.getProbability(conditionsOnly));
+        assertDoesNotThrow(() -> networkTable.getProbability(conditionsOnly));
 
         networkTable.setSafeMode(true);
         double probabilityC = networkTable.getProbability(stateSet);
         assertEquals(probabilityA, probabilityC, DOUBLE_EQUALITY);
-        assertNull(networkTable.getProbability(conditionsOnly));
+        assertThrows(
+            ProbabilityTableRequestException.class,
+            () -> networkTable.getProbability(conditionsOnly));
       }
     }
   }
 
   private List<NodeState> limitToOverlapOnly(Map<Node, NodeState> request, Collection<Node> nodes) {
     return nodes.stream().map(request::get).toList();
+  }
+
+  @ParameterizedTest
+  @MethodSource("provideNetworkTables")
+  void testGetIndex_withValidStates_shouldSucceed(NetworkTable networkTable) {
+    CptEntry[] cptEntries = networkTable.getEntries();
+    for (TableEntry entry : cptEntries) {
+      assertEquals(entry.index(), networkTable.getIndex(entry.states()));
+      assertEquals(
+          entry.probability(), networkTable.getProbability(entry.states()), DOUBLE_EQUALITY);
+    }
+  }
+
+  @ParameterizedTest
+  @MethodSource("provideNetworkTables")
+  void testGetStatesFromIndex_withValidStates_shouldSucceed(NetworkTable networkTable) {
+    CptEntry[] cptEntries = networkTable.getEntries();
+    final int bound = cptEntries.length;
+    for (int i = 0; i < bound; i++) {
+      CptEntry entry = cptEntries[i];
+      assertEquals(i, entry.index());
+      NodeState[] arrayExpected = entry.states();
+      NodeState[] arrayActual = networkTable.getStatesFromIndex(i);
+      assertEquals(arrayExpected.length, arrayActual.length);
+      Set<NodeState> setExpected = new LinkedHashSet<>();
+      for (int s = 0; s < arrayExpected.length; s++) {
+        assertEquals(arrayExpected[s], arrayActual[s]);
+        setExpected.add(arrayExpected[s]);
+      }
+      Set<NodeState> setActual = networkTable.getStatesFromIndex(i, LinkedHashSet::new);
+      assertEquals(setExpected, setActual);
+    }
   }
 }

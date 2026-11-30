@@ -34,9 +34,4 @@ public class RootNodeTableImpl extends NetworkTableBase<RootNodeTableData>
   public Map<NodeState, Double> buildProbabilityMap() {
     return TableUtils.buildMarginalProbMap(tableData);
   }
-
-  @Override
-  public Double getProbability(NodeState state) {
-    return super.getProbability(List.of(state));
-  }
 }
