@@ -8,7 +8,6 @@ import io.github.alecredmond.export.node.NodeState;
 import io.github.alecredmond.export.probabilitytables.ObservedTable;
 import io.github.alecredmond.internal.application.probabilitytables.ObservedTableData;
 import io.github.alecredmond.internal.method.probabilitytables.tablefactory.ObservedTableFactory;
-import java.util.List;
 import java.util.Map;
 import lombok.EqualsAndHashCode;
 
@@ -37,11 +36,6 @@ public class ObservedTableImpl extends ProbabilityTableBase<ObservedTableData>
   @Override
   public ObservedTable copyTable() {
     return new ObservedTableFactory().copyTable(this);
-  }
-
-  @Override
-  public Double getProbability(NodeState state) {
-    return super.getProbability(List.of(state));
   }
 
   @Override
