@@ -87,8 +87,8 @@ public interface ProbabilityTable {
    * <p><b>This method is affected by Safe Mode.</b> When Safe Mode is enabled, this requires one
    * {@link NodeState} for every {@link Node} within the table. With safe mode disabled, the partial
    * indexes for each state are summed and returned. In this case, the lowest valid index for these
-   * states will be returned, assuming there is <=1 state per node. When there is >1 state per node,
-   * this will result in undefined behavior.
+   * states will be returned, assuming there is {@code <=1} state per node. When there is {@code >1}
+   * state per node, this will result in undefined behavior.
    *
    * <p>With safe mode disabled, this can be leveraged to access the slice of event states in a CPT
    * under a specific permutation of conditioning states. As event nodes are always at the end of
@@ -114,8 +114,8 @@ public interface ProbabilityTable {
    * <p><b>This method is affected by Safe Mode.</b> When Safe Mode is enabled, this requires one
    * {@link NodeState} for every {@link Node} within the table. With safe mode disabled, the partial
    * indexes for each state are summed and returned. In this case, the lowest valid index for these
-   * states will be returned, assuming there is <=1 state per node. When there is >1 state per node,
-   * this will result in undefined behavior.
+   * states will be returned, assuming there is {@code <=1} state per node. When there is {@code >1}
+   * state per node, this will result in undefined behavior.
    *
    * <p>With safe mode disabled, this can be leveraged to access the slice of event states in a CPT
    * under a specific permutation of conditioning states. As event nodes are always at the end of
@@ -139,8 +139,8 @@ public interface ProbabilityTable {
    * <p><b>This method is affected by Safe Mode.</b> When Safe Mode is enabled, this requires one
    * {@link NodeState} for every {@link Node} within the table. With safe mode disabled, the partial
    * indexes for each state are summed and the probability at that index returned. In this case, the
-   * lowest valid index for these states will be returned, assuming there is <=1 state per node.
-   * When there is >1 state per node, this will result in undefined behavior.
+   * lowest valid index for these states will be returned, assuming there is {@code <=1} state per
+   * node. When there is {@code >1} state per node, this will result in undefined behavior.
    *
    * @param states all states to be queried
    * @return the probability associated with the input states
@@ -160,8 +160,8 @@ public interface ProbabilityTable {
    * <p><b>This method is affected by Safe Mode.</b> When Safe Mode is enabled, this requires one
    * {@link NodeState} for every {@link Node} within the table. With safe mode disabled, the partial
    * indexes for each state are summed and the probability at that index returned. In this case, the
-   * lowest valid index for these states will be returned, assuming there is <=1 state per node.
-   * When there is >1 state per node, this will result in undefined behavior.
+   * lowest valid index for these states will be returned, assuming there is {@code <=1} state per
+   * node. When there is {@code >1} state per node, this will result in undefined behavior.
    *
    * @param states all states to be queried
    * @return the probability associated with the input states
