@@ -1,6 +1,5 @@
 package io.github.alecredmond.internal.method.probabilitytables;
 
-import io.github.alecredmond.exceptions.ProbabilityTableRequestException;
 import io.github.alecredmond.export.node.Node;
 import io.github.alecredmond.export.node.NodeState;
 import io.github.alecredmond.export.probabilitytables.ProbabilityTable;
@@ -78,14 +77,14 @@ public abstract class ProbabilityTableBase<D extends ProbabilityTableData>
     return tableData.getProbabilities();
   }
 
-  public Double getProbability(Collection<NodeState> states) {
-    try {
-      int idx = indexFinder.getIndexFromStates(states);
-      return tableData.getProbabilities()[idx];
-    } catch (ProbabilityTableRequestException e) {
-      log.error(e.getMessage());
-      return null;
-    }
+  @Override
+  public int getIndex(Collection<NodeState> states) {
+    return indexFinder.getIndexFromStates(states);
+  }
+
+  public double getProbability(Collection<NodeState> states) {
+    int idx = indexFinder.getIndexFromStates(states);
+    return tableData.getProbabilities()[idx];
   }
 
   public NodeState[] getStatesFromIndex(int index) {

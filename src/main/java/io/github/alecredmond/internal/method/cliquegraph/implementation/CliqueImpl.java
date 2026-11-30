@@ -6,9 +6,8 @@ import io.github.alecredmond.export.inference.NodeObservation;
 import io.github.alecredmond.export.node.Node;
 import io.github.alecredmond.export.node.NodeState;
 import io.github.alecredmond.export.probabilitytables.Clique;
-import io.github.alecredmond.export.probabilitytables.ProbabilityVector;
+import io.github.alecredmond.export.probabilitytables.ProbabilityTable;
 import io.github.alecredmond.export.probabilitytables.Separator;
-import io.github.alecredmond.export.probabilitytables.tableentry.TableEntry;
 import io.github.alecredmond.internal.application.cliquegraph.CliqueData;
 import io.github.alecredmond.internal.application.printer.PrinterPropertyConfigs;
 import io.github.alecredmond.internal.application.printer.TableCellMatrix;
@@ -17,7 +16,7 @@ import io.github.alecredmond.internal.method.printer.PrintableTable;
 import io.github.alecredmond.internal.method.printer.TableMatrixFactory;
 import io.github.alecredmond.internal.method.probabilitytables.tabletransfer.TableTransfer;
 import java.util.*;
-import java.util.function.Supplier;
+import lombok.experimental.Delegate;
 
 public class CliqueImpl implements Clique, PrintableTable {
   private final CliqueData data;
@@ -56,11 +55,6 @@ public class CliqueImpl implements Clique, PrintableTable {
     copyWeightsToBackup();
   }
 
-  @Override
-  public void normalizeTable() {
-    data.getTable().normalizeTable();
-  }
-
   private void copyWeightsToBackup() {
     double[] solvedProbabilities = data.getTable().getVector().getProbabilities();
     double[] backup = data.getTable().getBackupVector().getProbabilities();
@@ -88,44 +82,8 @@ public class CliqueImpl implements Clique, PrintableTable {
   }
 
   @Override
-  public String getTableName() {
-    return data.getTableName();
-  }
-
-  @Override
-  public Double getProbability(Collection<NodeState> states) {
-    return data.getTable().getProbability(states);
-  }
-
-  @Override
-  public void setSafeMode(boolean safeMode) {
-    data.getTable().setSafeMode(safeMode);
-  }
-
-  @Override
-  public TableEntry[] getEntries() {
-    return data.getTable().getEntries();
-  }
-
-  @Override
   public void resetPotentials() {
     data.getTable().resetObservations();
-  }
-
-  @Override
-  public ProbabilityVector getVector() {
-    return data.getTable().getVector();
-  }
-
-  @Override
-  public NodeState[] getStatesFromIndex(int index) {
-    return data.getTable().getStatesFromIndex(index);
-  }
-
-  @Override
-  public <T extends Collection<NodeState>, U extends T> T getStatesFromIndex(
-      int index, Supplier<U> collectionSupplier) {
-    return data.getTable().getStatesFromIndex(index, collectionSupplier);
   }
 
   @Override
@@ -138,5 +96,10 @@ public class CliqueImpl implements Clique, PrintableTable {
     StringBuilder sb = new StringBuilder("Clique : ");
     getNodes().forEach(node -> sb.append(node.toString()).append(" "));
     return sb.toString();
+  }
+
+  @Delegate
+  private ProbabilityTable getTable() {
+    return data.getTable();
   }
 }
