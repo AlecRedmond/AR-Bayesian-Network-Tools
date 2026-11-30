@@ -16,7 +16,10 @@ public abstract class AbstractNetworkScenario implements NetworkScenario {
   protected final Map<String, Node> nodeNameMap = new HashMap<>();
 
   public NodeState state(Node node, String stateName) {
-    return node.getStateByName(stateName);
+    return node.getStates().stream()
+        .filter(s -> s.getName().equals(stateName))
+        .findAny()
+        .orElseThrow();
   }
 
   protected Node defaultNode(String name, List<String> stateNames, Node... parents) {
@@ -74,12 +77,7 @@ public abstract class AbstractNetworkScenario implements NetworkScenario {
     return nodeNameMap.get(name);
   }
 
-  @Override
-  public NodeState getStateByName(String nodeName, String stateName) {
-    return getNodeByName(nodeName).getStateByName(stateName);
-  }
-
-  @Override
+    @Override
   public Set<ConstraintData> getConstraintData() {
     return constraintData;
   }

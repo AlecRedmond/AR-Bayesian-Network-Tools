@@ -168,12 +168,7 @@ public final class DefaultBinaryNode extends AbstractBayesNode implements Binary
     return order;
   }
 
-  @Override
-  public NodeState getStateById(Serializable stateId) {
-    return stateIdMap.get(stateId);
-  }
-
-  @Override
+    @Override
   public NodeState trueState() {
     return trueState;
   }
