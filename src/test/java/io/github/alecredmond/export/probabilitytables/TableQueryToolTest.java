@@ -52,7 +52,7 @@ class TableQueryToolTest {
         .map(NetworkScenario::buildNetwork);
   }
 
-  public static Stream<Arguments> provideOverloadedCptQueryNetworks() {
+  public static Stream<Arguments> provideNetworks() {
     return getBayesianNetworkStream().map(Arguments::of);
   }
 
@@ -227,7 +227,7 @@ class TableQueryToolTest {
   }
 
   @ParameterizedTest
-  @MethodSource("provideOverloadedCptQueryNetworks")
+  @MethodSource("provideNetworks")
   void testOverloadedCptQueries(BayesianNetwork network) {
     List<Node> nodes = network.getNodes(ArrayList::new);
     ProbabilityVector vector = new ProbabilityVectorFactory().build(nodes);
@@ -292,6 +292,23 @@ class TableQueryToolTest {
       }
       Set<NodeState> setActual = networkTable.getStatesFromIndex(i, LinkedHashSet::new);
       assertEquals(setExpected, setActual);
+    }
+  }
+
+  @ParameterizedTest
+  @MethodSource("provideNetworkTables")
+  void testGetIndex_withInvalidStates_shouldThrowErrorInSafeMode(NetworkTable networkTable) {
+    CptEntry[] cptEntries = networkTable.getEntries();
+    for (CptEntry entry : cptEntries) {
+      List<NodeState> duplicated = new ArrayList<>(Arrays.asList(entry.states()));
+      duplicated.addAll(Arrays.asList(entry.states()));
+      assertThrows(ProbabilityTableRequestException.class, () -> networkTable.getIndex(duplicated));
+    }
+    networkTable.setSafeMode(false);
+    for (CptEntry entry : cptEntries) {
+      List<NodeState> duplicated = new ArrayList<>(Arrays.asList(entry.states()));
+      duplicated.addAll(Arrays.asList(entry.states()));
+      assertDoesNotThrow(() -> networkTable.getIndex(duplicated));
     }
   }
 }
