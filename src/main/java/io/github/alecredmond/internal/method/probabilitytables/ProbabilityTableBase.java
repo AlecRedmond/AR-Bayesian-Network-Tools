@@ -26,19 +26,19 @@ public abstract class ProbabilityTableBase<D extends ProbabilityTableData>
     implements ProbabilityTable, PrintableTable {
   @EqualsAndHashCode.Include protected final D tableData;
   protected VectorIndexFinder<NodeState> indexFinder;
-  protected boolean safeMode = true;
 
   protected ProbabilityTableBase(D tableData) {
     this.tableData = tableData;
     setSafeMode(true);
   }
 
+  @Override
   public void setSafeMode(boolean safeMode) {
-    this.safeMode = safeMode;
     this.indexFinder =
         safeMode ? SafeIndexFinder.create(tableData) : FastIndexFinder.create(tableData);
   }
 
+  @Override
   public TableEntry[] getEntries() {
     return new TableEntryGenerator(tableData).buildEntries();
   }
@@ -53,26 +53,32 @@ public abstract class ProbabilityTableBase<D extends ProbabilityTableData>
     return new TableMatrixFactory(this, configs).buildMatrix();
   }
 
+  @Override
   public ProbabilityVector getVector() {
     return tableData;
   }
 
+  @Override
   public Set<Node> getNodes() {
     return tableData.getNodes();
   }
 
+  @Override
   public Set<Node> getEvents() {
     return tableData.getEvents();
   }
 
+  @Override
   public Set<Node> getConditions() {
     return tableData.getConditions();
   }
 
+  @Override
   public String getTableName() {
     return tableData.getTableName();
   }
 
+  @Override
   public double[] getProbabilities() {
     return tableData.getProbabilities();
   }
@@ -82,11 +88,13 @@ public abstract class ProbabilityTableBase<D extends ProbabilityTableData>
     return indexFinder.getIndexFromStates(states);
   }
 
+  @Override
   public double getProbability(Collection<NodeState> states) {
     int idx = indexFinder.getIndexFromStates(states);
     return tableData.getProbabilities()[idx];
   }
 
+  @Override
   public NodeState[] getStatesFromIndex(int index) {
     try {
       return indexFinder.getStatesFromIndex(index);
@@ -96,6 +104,7 @@ public abstract class ProbabilityTableBase<D extends ProbabilityTableData>
     }
   }
 
+  @Override
   public <T extends Collection<NodeState>, U extends T> T getStatesFromIndex(
       int index, Supplier<U> collectionSupplier) {
     try {
