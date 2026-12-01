@@ -115,13 +115,13 @@ builder
 Alternatively, each CPT in the network can be defined using a flat double array.
 
 ```java
-double[] rainCpt = new double[]{0.2, 0.8};
-double[] sprinklerCpt = new double[]{0.01, 0.99, 0.4, 0.6};
-double[] wetGrassCpt = new double[]{0.99, 0.01, 0.8, 0.2, 0.9, 0.1, 0.0, 1.0};
+double[] rainCptValues = new double[]{0.2, 0.8};
+double[] sprinklerCptValues = new double[]{0.01, 0.99, 0.4, 0.6};
+double[] wetGrassCptValues = new double[]{0.99, 0.01, 0.8, 0.2, 0.9, 0.1, 0.0, 1.0};
 builder
-    .defineCPT(new OrderedCptDefinition(rainCpt, rain))
-    .defineCPT(new OrderedCptDefinition(sprinklerCpt, rain, sprinkler))
-    .defineCPT(new OrderedCptDefinition(wetGrassCpt, rain, sprinkler, wetGrass));
+    .defineCPT(new OrderedCptDefinition(rainCptValues, rain))
+    .defineCPT(new OrderedCptDefinition(sprinklerCptValues, rain, sprinkler))
+    .defineCPT(new OrderedCptDefinition(wetGrassCptValues, rain, sprinkler, wetGrass));
 ```
 
 The nodes are ordered in the constructor by descending stride length between node states.
@@ -129,23 +129,23 @@ In the last CPT, for example, `rain → sprinkler → wet grass` addresses the t
 
 ```
 P(WET GRASS|RAIN, SPRINKLER)
----------------------------------------
-|RAIN |SPRINKLER|WET GRASS|PROBABILITY|
-|-----|---------|---------|-----------|
-|TRUE |TRUE     |TRUE     |   0.990000|
-|TRUE |TRUE     |FALSE    |   0.010000|
-|TRUE |FALSE    |TRUE     |   0.800000|
-|TRUE |FALSE    |FALSE    |   0.200000|
-|FALSE|TRUE     |TRUE     |   0.900000|
-|FALSE|TRUE     |FALSE    |   0.100000|
-|FALSE|FALSE    |TRUE     |   0.000000|
-|FALSE|FALSE    |FALSE    |   1.000000|
----------------------------------------
+---------------------------------------------
+|INDEX|RAIN |SPRINKLER|WET GRASS|PROBABILITY|
+|-----|-----|---------|---------|-----------|
+|  0  |TRUE |TRUE     |TRUE     |   0.990000|
+|  1  |TRUE |TRUE     |FALSE    |   0.010000|
+|  2  |TRUE |FALSE    |TRUE     |   0.800000|
+|  3  |TRUE |FALSE    |FALSE    |   0.200000|
+|  4  |FALSE|TRUE     |TRUE     |   0.900000|
+|  5  |FALSE|TRUE     |FALSE    |   0.100000|
+|  6  |FALSE|FALSE    |TRUE     |   0.000000|
+|  7  |FALSE|FALSE    |FALSE    |   1.000000|
+---------------------------------------------
 ```
 
 ### 5. Fitting the Network
 
-Once all the constraints are entered, the CPTs can be created.
+Once all the nodes and constraints are entered, the Network can be created.
 If the constraints match every CPT entry, or every CPT entry can be inferred from the constraints,
 a `DirectCptWriter` may be used:
 
@@ -153,8 +153,8 @@ a `DirectCptWriter` may be used:
 Optional<BayesianNetwork> optNetwork = builder.build(new DirectCptWriter());
 ```
 
-For our network, this will succeed. If the network is only partially constrained, or non-local constraints
-exist, an Iterative Proportional Fitting Procedure (IPFP) will be required. This provides a best fit for the CPTs
+For our network, this will succeed. However, if the network were only partially constrained, or non-local constraints
+existed, an Iterative Proportional Fitting Procedure (IPFP) would be required. This provides a best fit for the CPTs
 from the constraints supplied.
 
 ```java
