@@ -6,7 +6,31 @@
 
     <groupId>io.github.alecredmond</groupId>
     <artifactId>ar-bayes-solver</artifactId>
-    <version>1.0.0</version>
+    <version>1.2.0</version>
+    <name>AR Bayesian Network Tools</name>
+    <description>A library providing a high-level, easy-use toolset for Bayesian Network construction, proportional
+        fitting, sampling, and inference.
+    </description>
+    <url>https://github.com/AlecRedmond/AR-Bayesian-Network-Tools/tree/master/</url>
+    <licenses>
+        <license>
+            <name>MIT License</name>
+            <url>https://www.opensource.org/licenses/mit-license.php</url>
+        </license>
+    </licenses>
+    <developers>
+        <developer>
+            <name>Alec Redmond</name>
+            <organization>AR_Tools</organization>
+            <organizationUrl>https://github.com/AlecRedmond</organizationUrl>
+            <email>alecredmondtools@gmail.com</email>
+        </developer>
+    </developers>
+    <scm>
+        <connection>scm:git:git:://github.com/AlecRedmond/AR-Bayesian-Network-Tools.git</connection>
+        <developerConnection>scm:git:ssh:://github.com:AlecRedmond/AR-Bayesian-Network-Tools.git</developerConnection>
+        <url>https://github.com/AlecRedmond/AR-Bayesian-Network-Tools/tree/master</url>
+    </scm>
 
     <properties>
         <java.version>21</java.version>
@@ -51,6 +75,12 @@
             <scope>compile</scope>
         </dependency>
         <dependency>
+            <groupId>com.carrotsearch</groupId>
+            <artifactId>hppc</artifactId>
+            <version>0.13.0</version>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
             <groupId>io.cucumber</groupId>
             <artifactId>cucumber-java</artifactId>
             <version>7.34.4</version>
@@ -62,12 +92,38 @@
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-source-plugin</artifactId>
+                <version>3.2.1</version>
+                <executions>
+                    <execution>
+                        <id>attach-sources</id>
+                        <goals>
+                            <goal>jar-no-fork</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-gpg-plugin</artifactId>
+                <version>1.6</version>
+                <executions>
+                    <execution>
+                        <id>sign-artifacts</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>sign</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-javadoc-plugin</artifactId>
                 <version>3.12.0</version>
                 <configuration>
                     <excludePackageNames>
-                        *.internal:
-                        io.github.alecredmond.export.serialization.*
+                        *.internal
                     </excludePackageNames>
                 </configuration>
                 <executions>
@@ -125,6 +181,15 @@
                         <version>1.2.3</version>
                     </dependency>
                 </dependencies>
+            </plugin>
+            <plugin>
+                <groupId>org.sonatype.central</groupId>
+                <artifactId>central-publishing-maven-plugin</artifactId>
+                <version>0.9.0</version>
+                <extensions>true</extensions>
+                <configuration>
+                    <publishingServerId>central</publishingServerId>
+                </configuration>
             </plugin>
         </plugins>
     </build>

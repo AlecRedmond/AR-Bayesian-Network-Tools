@@ -8,7 +8,8 @@ public enum ValidatorType {
   ALL_NODES_HAVE_STATES(NetworkStatesValidator::new),
   ID_VALIDATOR(NetworkIdValidator::new),
   STRUCTURE_VALIDATOR(NetworkStructureValidator::new),
-  CONSTRAINT_VALIDATOR(NetworkConstraintValidator::new);
+  CONSTRAINT_VALIDATOR(NetworkConstraintValidator::new),
+  STATE_POSITION_VALIDATOR(NodeStatePositionValidator::new);
 
   private final Supplier<NetworkValidator> validatorSupplier;
 

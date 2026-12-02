@@ -1,8 +1,8 @@
 <div align="center">
 
-# AR_BayesSolver
+# AR Bayesian Network Tools
 
-### A Java library for solving and inference on partially constrained Bayesian Networks.
+### A Java library for Bayesian Network construction, proportional fitting, sampling, and inference.
 
 ![Java](https://img.shields.io/badge/Java-21+-orange)
 
@@ -10,23 +10,47 @@
 
 # Overview
 
-AR_BayesSolver is a Java library providing a high-level toolset for working with Bayesian Networks. Bayesian Networks
-can be constructed from either full or partial domain knowledge of the network's Conditional Probability Tables (CPTs),
-solved using an Iterative Proportional Fitting Procedure (IPFP), and queried with direct inference or Monte Carlo
-sampling. The solving and inference processes are accelerated using the Junction Tree Algorithm, and high performance
-can be expected for Bayesian Networks with fewer than ~200 Nodes. 
+AR Bayesian Network Tools is a Java library providing a high-level, easy-use toolset for working with Bayesian
+Networks.
+Bayesian Networks can be constructed from either full or partial domain knowledge of the network's Conditional
+Probability Tables (CPTs), and queried using direct inference or Monte Carlo sampling. Networks with only partial domain
+knowledge are solved using an Iterative Proportional Fitting Procedure (IPFP). The solving and inference processes are
+accelerated using the Junction Tree Algorithm by default, and high performance can be expected for networks into
+the hundreds of nodes.
 
 # Features
 
-- Simple API for constructing Bayesian Network structures.
-- Allows full CPT imputation or CPT estimation from a partially-constrained network.
-- Support for probability constraints that are independent of the network's parent/child structure.
-- Perform direct probabilistic inference to query prior or posterior probabilities.
-- Generate random samples, with or without fixed observations.
+- Support for Discrete Bayesian Networks.
+- Framework for implementing user-defined Bayesian nodes and discrete states.
+- Smart probability table imputation can infer missing entries.
+- Fit network from local or non-local constraints using fast, parallelized Iterative Proportional Fitting.
+- Scalable direct inference using the Junction Tree Algorithm.
+- Monte Carlo Sampling for indirect inference.
+- Networks can be serialized, and saved to/loaded from the disk as binary files.
 
 # Installation
 
-- Planned release on Maven Central soon.
+## Maven
+
+Add the latest release as a dependency in your pom.xml:
+
+```xml
+<dependencies>
+    <dependency>
+        <groupId>io.github.alecredmond</groupId>
+        <artifactId>ar-bayes-solver</artifactId>
+        <version>1.2.0</version>
+    </dependency>
+</dependencies>
+```
+
+And add BayesSolver as a requirement to your module-info:
+
+```java
+module MyNewProject {
+    requires BayesSolver;
+}
+```
 
 # Quick Start
 
@@ -41,235 +65,231 @@ can be expected for Bayesian Networks with fewer than ~200 Nodes.
 This demonstration will show how to build the Rain - Sprinkler - Wet Grass Bayesian Network (Fig. 1). We will create the
 network, define its structure, add partial constraints, and then perform inference and sampling.
 
-### 1. Create a Network
+### 1. Creating a Network Builder
 
-Most interactions use the `BayesianNetwork` interface.
+Use `BayesianNetwork.builder()` to begin structuring the network.
 
 ```Java
-BayesianNetwork wetGrassNetwork = BayesianNetwork.newNetwork("WET GRASS NETWORK");
+BayesianNetworkBuilder builder = BayesianNetwork.builder().setNetworkName("RAIN, SPRINKLER, WET GRASS");
 ```
 
 ### 2. Adding Nodes
 
-Add nodes with their states using the desired identifiers.
-
-```Java 
-wetGrassNetwork
-        .addNewNode("RAIN",List.of("RAIN:TRUE", "RAIN:FALSE"))
-        .addNewNode("SPRINKLER",List.of("SPRINKLER:TRUE","SPRINKLER:FALSE"))
-        .addNewNode("WET_GRASS",List.of("WET_GRASS:TRUE","WET_GRASS:FALSE"));
-```
-
-**Note:** All node and node states may use any Serializable type as their identifier, but each identifier must be
-unique in the network. If using descriptive Strings, as in the above example, it is advisable to prefix the state
-identifiers with the node name (e.g.`"RAIN:TRUE"`).
-
-### 3. Defining the graph structure:
-
-Define parent/child relationships using the node identifiers.
+Define the nodes and their parents. These Nodes use true/false states, so we can use the `BinaryNode` type:
 
 ```Java
-wetGrassNetwork
-        .addParents("SPRINKLER","RAIN")
-        .addParents("WET_GRASS",List.of("SPRINKLER","RAIN"));
+// Rain has no parents
+BinaryNode rain = new DefaultBinaryNode("RAIN");
+// Sprinkler is conditional on rain
+BinaryNode sprinkler = new DefaultBinaryNode("SPRINKLER", rain);
+// Wet grass is conditional on rain and sprinkler
+BinaryNode wetGrass = new DefaultBinaryNode("WET GRASS", rain, sprinkler);
+// Set the nodes in the builder
+builder.setNodes(rain, sprinkler, wetGrass);
 ```
 
-### 4. Adding Constraints
+### 3. Adding Constraints
 
-Constraints are built using the node state identifiers. **Constraints do not have to be aligned with the
+Constraints are built from the states of each node. **Constraints do not have to be aligned with the
 network structure**; for example, a marginal constraint can be defined on a node with parents, or an ancestor node's
-state can be conditional on a descendant node's state. 
+state can be conditional on a descendant node's state.
 
-For this demo, we will define CPT entries within the graph, but we will provide only *some* of the CPT entries from 
-Fig.1. The complementary constraints (e.g., `P(RAIN:FALSE) = 0.8`) are inferred automatically and do not need to be 
-defined.
+For this demo, we will define CPT entries within the graph, but we will provide only the CPT entries from Fig.1. where
+the node's measured state is `true`. The complementary constraints (e.g., `P(RAIN:FALSE) = 0.8`) are inferred
+automatically and do not need to be defined.
 
 ```Java
-wetGrassNetwork
-        // Non-conditional probability P(event) = p
-        .addConstraint("RAIN:TRUE", 0.2)
-        // Conditional Probabilities P(event|conditions) = p
-        .addConstraint("SPRINKLER:TRUE", List.of("RAIN:TRUE"), 0.01)
-        .addConstraint("SPRINKLER:TRUE", List.of("RAIN:FALSE"), 0.4)
-        .addConstraint("WET_GRASS:TRUE", List.of("RAIN:TRUE", "SPRINKLER:TRUE"), 0.99)
-        .addConstraint("WET_GRASS:TRUE", List.of("RAIN:TRUE", "SPRINKLER:FALSE"), 0.9)
-        .addConstraint("WET_GRASS:TRUE", List.of("RAIN:FALSE", "SPRINKLER:TRUE"), 0.9)
-        .addConstraint("WET_GRASS:TRUE", List.of("RAIN:FALSE", "SPRINKLER:FALSE"), 0.0);
+builder
+    .addConstraint(rain.trueState(), 0.2)
+    .addConstraint(sprinkler.trueState(), rain.trueState(), 0.01)
+    .addConstraint(sprinkler.trueState(), rain.falseState(), 0.4)
+    .addConstraint(wetGrass.trueState(), List.of(rain.trueState(), sprinkler.trueState()), 0.99)
+    .addConstraint(wetGrass.trueState(), List.of(rain.trueState(), sprinkler.falseState()), 0.8)
+    .addConstraint(wetGrass.trueState(), List.of(rain.falseState(), sprinkler.trueState()), 0.9)
+    .addConstraint(wetGrass.trueState(), List.of(rain.falseState(), sprinkler.falseState()), 0);
 ```
 
-### 5. Using BayesSolver
+### 4. Defining CPTs manually
 
-Networks can be solved from the instance, or we can create a BayesSolver for more fine
-control:
+Alternatively, each CPT in the network can be defined using a flat double array.
 
 ```java
-// Uses default configurations found in app.properties.solver
-wetGrassNetwork.solveNetwork(); 
-
-BayesSolver solver = BayesSolver.create(wetGrassNetwork);
-
-// If every CPT entry can be inferred from the constraints, write them directly.
-boolean directWriteSuccess = solver.writeCPTsFromConstraints();
-
-// If we can't write them directly, run IPFP
-if (!directWriteSuccess) {
-    solver.solve(SolverAlgorithm.JUNCTION_TREE_IPFP);
-}
-
-// Equivalent to running the previous lines
-solver.solve();
+double[] rainCptValues = new double[]{0.2, 0.8};
+double[] sprinklerCptValues = new double[]{0.01, 0.99, 0.4, 0.6};
+double[] wetGrassCptValues = new double[]{0.99, 0.01, 0.8, 0.2, 0.9, 0.1, 0.0, 1.0};
+builder
+    .defineCPT(new OrderedCptDefinition(rainCptValues, rain))
+    .defineCPT(new OrderedCptDefinition(sprinklerCptValues, rain, sprinkler))
+    .defineCPT(new OrderedCptDefinition(wetGrassCptValues, rain, sprinkler, wetGrass));
 ```
 
-As we defined the constraints in such a way that every `FALSE` entry can be inferred, our network will be written 
-directly to the CPTs, with no IPFP required.
+The nodes are ordered in the constructor by descending stride length between node states.
+In the last CPT, for example, `rain → sprinkler → wet grass` addresses the table as follows:
 
-### 6. Direct Inference
-
-Once solved, we can perform direct inference by building an inference engine from the solved network.
-
-```Java 
-InferenceEngine engine = wetGrassNetwork.buildInferenceEngine();
+```
+P(WET GRASS|RAIN, SPRINKLER)
+---------------------------------------------
+|INDEX|RAIN |SPRINKLER|WET GRASS|PROBABILITY|
+|-----|-----|---------|---------|-----------|
+|  0  |TRUE |TRUE     |TRUE     |   0.990000|
+|  1  |TRUE |TRUE     |FALSE    |   0.010000|
+|  2  |TRUE |FALSE    |TRUE     |   0.800000|
+|  3  |TRUE |FALSE    |FALSE    |   0.200000|
+|  4  |FALSE|TRUE     |TRUE     |   0.900000|
+|  5  |FALSE|TRUE     |FALSE    |   0.100000|
+|  6  |FALSE|FALSE    |TRUE     |   0.000000|
+|  7  |FALSE|FALSE    |FALSE    |   1.000000|
+---------------------------------------------
 ```
 
-This can be used to query for specific posterior or prior probabilities.
-For example, let's set the engine to observe `WET_GRASS:TRUE`. 
+### 5. Fitting the Network
 
-```Java 
-engine.observeNetworkFromIds("WET_GRASS:TRUE");
-```
-
-Further queries will measure the posterior probability, conditional on `WET_GRASS:TRUE`. In other words, all 
-measurements now assume the `WET_GRASS` node is locked in the `TRUE` position. Observations can be cleared with the 
-following call:
-
-```Java
-engine.resetObservations(); 
-```
-
-For the next steps, we will keep the observation `WET_GRASS:TRUE`.
-
-If we now want to know the probability of `RAIN:TRUE`, conditional on `WET_GRASS:TRUE`, we can call the following method:
+Once all the nodes and constraints are entered, the Network can be created.
+If the constraints match every CPT entry, or every CPT entry can be inferred from the constraints,
+a `DirectCptWriter` may be used:
 
 ```java
-double posteriorRainTrue = engine.getPosteriorProbabilityById("RAIN:TRUE");
-System.out.printf("P(RAIN:TRUE|WET_GRASS:TRUE) = %.3f", posteriorRainTrue);
-
->> P(RAIN:TRUE|WET_GRASS:TRUE) = 0.385
+Optional<BayesianNetwork> optNetwork = builder.build(new DirectCptWriter());
 ```
 
-### 7. Printing the CPTs and Posterior Probabilities
+For our network, this will succeed. However, if the network were only partially constrained, or non-local constraints
+existed, an Iterative Proportional Fitting Procedure (IPFP) would be required. This provides a best fit for the CPTs
+from the constraints supplied.
 
-You can print the network's solved CPTs or the inference engine's observed probability tables to a .txt file. 
-By default, the printer will save files to the directory ```$user_home$/AR_Tools/bayes_solver/output/```
-
-```Java
-network.printNetwork();   // Prints the solved CPTs
-engine.printObserved();   // Prints the posterior probabilities over each node
+```java
+Optional<BayesianNetwork> optNetwork = builder.build(new IPFPJunctionTreeSolver());
 ```
 
-This should automatically open two files, which will look like this:
+If unsure, we could use a `MultiStageSolver`, which attempts to write the CPTs directly, falling back to IPFP if that
+fails:
+
+```java
+Optional<BayesianNetwork> optNetwork = builder.build(new MultiStageSolver());
+```
+
+### 6. Analyze the CPTs
+
+Once the CPTs are fitted, we can read data from them:
+
+```java
+BayesianNetwork network = optNetwork.get();
+NetworkTable sprinklerCPT = network.getNetworkTableByNodeName("SPRINKLER");
+double pSprinklerFalseGivenRain = sprinklerCPT.getProbability(sprinkler.falseState(), rain.trueState());
+System.out.printf("P(!S|R) = %.2f%n",pSprinklerFalseGivenRain);
+```
 
 ```
-NETWORK TABLES:
+>> P(!S|R) = 0.99
+```
+
+It is also possible to print all CPTs to a text file by calling `network.printNetwork();`
+In our demonstration, this should automatically open a file which looks like this:
+
+```
+NETWORK TABLES
 
 P(RAIN)
--------------------------
-|  RAIN:TRUE| RAIN:FALSE|
-|      0.200|      0.800|
--------------------------
+-------------------
+|RAIN |PROBABILITY|
+|-----|-----------|
+|TRUE |   0.200000|
+|FALSE|   0.800000|
+-------------------
 
 P(SPRINKLER|RAIN)
------------------------------------------------
-|           |  SPRINKLER:TRUE| SPRINKLER:FALSE|
-|RAIN:TRUE  |           0.010|           0.990|
-|RAIN:FALSE |           0.400|           0.600|
------------------------------------------------
+-----------------------------
+|RAIN |SPRINKLER|PROBABILITY|
+|-----|---------|-----------|
+|TRUE |TRUE     |   0.010000|
+|TRUE |FALSE    |   0.990000|
+|-----|---------|-----------|
+|FALSE|TRUE     |   0.400000|
+|FALSE|FALSE    |   0.600000|
+-----------------------------
 
-P(WET_GRASS|RAIN,SPRINKLER)
----------------------------------------------------------------------
-[...]
+P(WET GRASS|RAIN, SPRINKLER)
+---------------------------------------
+[etc...]
+```
+
+By default, the printer will save files to the directory ```$user_home$/AR_Tools/bayes_solver/output/```
+Settings for the printer can be modified within `app.properties` under the section `app.bayes.printer`.
+
+### 7. Running Direct Inference
+
+For further analysis, we can create an `InferenceEngine`:
+
+```java
+InferenceEngine engine = new JunctionTreeAlgorithm(network);
+```
+
+We can give more complex queries to the engine. For example, let's apply the evidence `WET_GRASS = TRUE` and then
+find the posterior probility of `RAIN = TRUE`:
+
+```java
+engine.setObserved(wetGrass.trueState());
+double posteriorRainTrue = engine.getPosteriorProbability(rain.trueState());
+System.out.printf("P(R|W) = %.3f%n",posteriorRainTrue);
 ```
 
 ```
-OBSERVED TABLES:
-
-P(RAIN|WET_GRASS:TRUE)
--------------------------
-|  RAIN:TRUE| RAIN:FALSE|
-|      0.385|      0.615|
--------------------------
-
-P(SPRINKLER|WET_GRASS:TRUE)
------------------------------------
-[...]
+>> P(R|W) = 0.358
 ```
 
-Settings for the printer can be modified within `app.properties`.
+We can see that the probability of rain goes from 20% to 35.8% when we observe the grass to be wet.
+
+We can print the posterior probabilities to a text file by calling `engine.printObserved();`
+
+```
+OBSERVED
+
+P(RAIN|WET GRASS=TRUE)
+-------------------
+|RAIN |PROBABILITY|
+|-----|-----------|
+|TRUE |   0.357688|
+|FALSE|   0.642312|
+-------------------
+
+P(SPRINKLER|WET GRASS=TRUE)
+-----------------------
+|SPRINKLER|PROBABILITY|
+|---------|-----------|
+|TRUE     |   0.646728|
+|FALSE    |   0.353272|
+-----------------------
+```
 
 ### 8. Generating Random Samples
 
-Build a sampler from the BayesianNetwork instance:
+Build a `MonteCarloSampler` from the BayesianNetwork instance:
 
 ```Java
-Sampler sampler = wetGrassNetwork.buildSampler();
+MonteCarloSampler sampler = new LikelihoodWeightingSampler(network);
 ```
 
 You can apply the observations from the inference engine to generate samples with certain fixed states:
 
 ```java
 int numberOfSamples = 1000;
-SampleCollection sampleCollection = sampler.generateSamples(engine, numberOfSamples);
-int samplesWithWetGrassTrue = sampleCollection.countSamplesIncludingStateIds("WET_GRASS:TRUE");
-System.out.println(samplesWithWetGrassTrue);
 
->> 1000
+SampleCollection samples = sampler
+        .setObserved(engine.getCurrentObservations())
+        .generateSamples(numberOfSamples);
+
+int samplesWithRainTrue = samples.countSamplesIncludingStates(rain.trueState());
+    
+System.out.println(samplesWithRainTrue);
+```
+
+```
+>> 369
 ```
 
 Samples contain a specific combination of node states and the frequency of its occurrence in the sampler run.
-
-```java
-List<Sample> samples = sampleCollection.getSamples();
-Sample firstSample = samples.getFirst();
-System.out.println(firstSample);
-
->> RAIN:TRUE, SPRINKLER:TRUE, WET_GRASS:TRUE : 4
-
-List<NodeState> sampledStates = firstSample.getDisplayedStates(ArrayList::new);
-double directInferenceProb = engine.getPosteriorProbability(sampledStates);
-System.out.printf("%.2f", directInferenceProb * numberOfSamples);
-
-// P(RAIN:TRUE,SPRINKLER:TRUE|WET_GRASS:TRUE) * 1000
->> 4.23 
-```
-
-### 9. Using ProbabilityTables from the network.
-
-You can extract the raw probability tables for use in your application.
-
-```Java
-// Extract and query a CPT from the BayesianNetwork
-NetworkTable wetGrassCpt = wetGrassNetwork.getNetworkTable("WET_GRASS");
-List<String> cptRequestIds = List.of("RAIN:TRUE","SPRINKLER:FALSE","WET_GRASS:TRUE");
-double cptRequestProb = wetGrassCpt.getQueryTool().getProbabilityFromIDs(cptRequestIds);
-System.out.printf("%.2f",cptRequestProb);
-
-// P(WET_GRASS:TRUE|RAIN:TRUE, SPRINKLER:FALSE)
->> 0.90
-
-// Extract and query a posterior table from the InferenceEngine.
-ObservedTable rainObservedTable = engine.getObservedTableById("RAIN");
-double rainFalsePosterior = rainObservedTable.getHelper().getProbabilityById("RAIN:FALSE");
-System.out.printf("%.2f", rainFalsePosterior);
-
-// P(RAIN:FALSE|WET_GRASS:TRUE)
->> 0.62
-```
+We can see that 369 out of our 1000 samples contained `RAIN = TRUE`, close to the true posterior probability
+of 35.8%.
 
 # API
 
-// TODO
-
-# How It Works
-
-// TODO
-
+[The API documentation can be found here.](https://www.javadoc.io/doc/io.github.alecredmond/ar-bayes-solver/latest/BayesSolver/module-summary.html) 

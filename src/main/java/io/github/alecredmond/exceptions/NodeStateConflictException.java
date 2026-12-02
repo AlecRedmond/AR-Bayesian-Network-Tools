@@ -1,7 +1,7 @@
 package io.github.alecredmond.exceptions;
 
-import io.github.alecredmond.export.application.node.Node;
-import io.github.alecredmond.export.application.node.NodeState;
+import io.github.alecredmond.export.node.Node;
+import io.github.alecredmond.export.node.NodeState;
 
 /**
  * Thrown when two or more {@link NodeState} objects share a common {@link Node} under circumstances
@@ -16,5 +16,14 @@ public class NodeStateConflictException extends IllegalStateException {
    */
   public NodeStateConflictException(String message, Throwable cause) {
     super(message, cause);
+  }
+
+  /**
+   * Constructs a {@code NodeStateConflictException} with the specified detail message.
+   *
+   * @param message the detail message.
+   */
+  public NodeStateConflictException(String message) {
+    super(message);
   }
 }

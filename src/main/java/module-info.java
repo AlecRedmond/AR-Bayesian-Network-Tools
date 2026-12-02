@@ -1,6 +1,6 @@
 /**
- * Defines the API for AR_BayesSolver, containing tools for construction, solving, and inference on
- * Bayesian Networks.
+ * Defines the API for AR_BayesSolver, containing tools for construction, proportional fitting,
+ * solving, and inference on Bayesian Networks.
  *
  * @author Alec Redmond
  */
@@ -12,21 +12,20 @@ module BayesSolver {
   requires java.sql;
   requires java.rmi;
   requires org.apache.commons.lang3;
+  requires com.carrotsearch.hppc;
 
-  exports io.github.alecredmond.export.application.constraints;
-  exports io.github.alecredmond.export.application.inference;
-  exports io.github.alecredmond.export.application.network;
-  exports io.github.alecredmond.export.application.node;
-  exports io.github.alecredmond.export.application.probabilitytables;
-  exports io.github.alecredmond.export.application.probabilitytables.cptentry;
-  exports io.github.alecredmond.export.method.inference;
-  exports io.github.alecredmond.export.method.network;
-  exports io.github.alecredmond.export.method.probabilitytables;
-  exports io.github.alecredmond.export.method.sampler;
-  exports io.github.alecredmond.export.serialization.constraint;
-  exports io.github.alecredmond.export.serialization.network;
-  exports io.github.alecredmond.export.serialization.node;
-  exports io.github.alecredmond.export.serialization.probabilitytable;
-  exports io.github.alecredmond.export.serialization.probabilitytable.probabilityvector;
   exports io.github.alecredmond.exceptions;
+  exports io.github.alecredmond.export.inference;
+  exports io.github.alecredmond.export.inference.direct;
+  exports io.github.alecredmond.export.inference.indirect;
+  exports io.github.alecredmond.export.network;
+  exports io.github.alecredmond.export.network.cptdefinition;
+  exports io.github.alecredmond.export.network.serialized;
+  exports io.github.alecredmond.export.node;
+  exports io.github.alecredmond.export.node.serialization;
+  exports io.github.alecredmond.export.probabilitytables;
+  exports io.github.alecredmond.export.probabilitytables.tableentry;
+  exports io.github.alecredmond.export.solver;
+  exports io.github.alecredmond.export.solver.constraint;
+  exports io.github.alecredmond.export.solver.constraint.serialized;
 }

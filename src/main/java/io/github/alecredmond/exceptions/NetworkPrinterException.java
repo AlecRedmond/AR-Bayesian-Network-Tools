@@ -1,7 +1,7 @@
 package io.github.alecredmond.exceptions;
 
-import io.github.alecredmond.export.method.inference.InferenceEngine;
-import io.github.alecredmond.export.method.network.BayesianNetwork;
+import io.github.alecredmond.export.inference.direct.InferenceEngine;
+import io.github.alecredmond.export.network.BayesianNetwork;
 import java.io.IOException;
 
 /**
@@ -17,5 +17,14 @@ public class NetworkPrinterException extends RuntimeException {
    */
   public NetworkPrinterException(Throwable cause) {
     super(cause);
+  }
+
+  /**
+   * Constructs a {@code NetworkPrinterException} with the specified message.
+   *
+   * @param message the cause of the exception.
+   */
+  public NetworkPrinterException(String message) {
+    super(message);
   }
 }
