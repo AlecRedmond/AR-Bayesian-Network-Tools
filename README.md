@@ -78,13 +78,12 @@ BayesianNetworkBuilder builder = BayesianNetwork.builder().setNetworkName("RAIN,
 Define the nodes and their parents. These Nodes use true/false states, so we can use the `BinaryNode` type:
 
 ```Java
-BinaryStateOrder stateOrder = BinaryStateOrder.TRUE_FIRST; // How states 0 and 1 are arranged
 // Rain has no parents
-BinaryNode rain = new DefaultBinaryNode("RAIN", stateOrder);
+BinaryNode rain = new DefaultBinaryNode("RAIN");
 // Sprinkler is conditional on rain
-BinaryNode sprinkler = new DefaultBinaryNode("SPRINKLER", List.of(rain), stateOrder);
+BinaryNode sprinkler = new DefaultBinaryNode("SPRINKLER", rain);
 // Wet grass is conditional on rain and sprinkler
-BinaryNode wetGrass = new DefaultBinaryNode("WET GRASS", List.of(rain, sprinkler), stateOrder);
+BinaryNode wetGrass = new DefaultBinaryNode("WET GRASS", rain, sprinkler);
 // Set the nodes in the builder
 builder.setNodes(rain, sprinkler, wetGrass);
 ```
