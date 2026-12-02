@@ -4,7 +4,6 @@ import io.github.alecredmond.exceptions.BayesNetIDException;
 import io.github.alecredmond.export.node.Node;
 import io.github.alecredmond.export.node.NodeState;
 import io.github.alecredmond.internal.application.network.BayesianNetworkData;
-import io.github.alecredmond.internal.method.node.NodeUtils;
 import java.io.Serializable;
 import java.util.*;
 import java.util.function.Function;
@@ -19,8 +18,24 @@ public class NetworkIdValidator implements NetworkValidator {
   public void validateData(BayesianNetworkData networkData) {
     List<Node> nodes = Arrays.asList(networkData.getNodes());
     Set<Serializable> checkedIds = new HashSet<>();
+    validateNodes(nodes, checkedIds);
+    validateStates(nodes, checkedIds);
+  }
+
+  private void validateStates(List<Node> nodes, Set<Serializable> checkedIds) {
+    for (Node node : nodes) {
+      List<NodeState> states = node.getStates();
+      if (states == null) {
+        throw new NullPointerException("Null states list in node: " + node);
+      }
+      validateNoNullsOrDupes(states, NodeState::getId, checkedIds, ID);
+      Set<String> names = new HashSet<>();
+      validateNoNullsOrDupes(states, NodeState::getName, names, NAME);
+    }
+  }
+
+  private void validateNodes(List<Node> nodes, Set<Serializable> checkedIds) {
     validateNoNullsOrDupes(nodes, Node::getId, checkedIds, ID);
-    validateNoNullsOrDupes(NodeUtils.getAllStates(nodes), NodeState::getId, checkedIds, ID);
     Set<String> checkedNames = new HashSet<>();
     validateNoNullsOrDupes(nodes, Node::getName, checkedNames, NAME);
   }

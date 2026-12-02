@@ -1,10 +1,12 @@
 package io.github.alecredmond.export.node;
 
 import java.io.Serializable;
+import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import lombok.NonNull;
 import lombok.ToString;
 
 /**
@@ -34,9 +36,26 @@ public final class DefaultNode extends AbstractBayesNode {
    * @param name the name of the node
    * @param stateNames the names of the states, in the order in which they are listed
    * @param parents the parents of the node
-   * @throws NullPointerException if {@code stateNames} or {@code parents} is {@code null}
+   * @throws NullPointerException if any argument is {@code null}
    */
-  public DefaultNode(String name, List<String> stateNames, List<Node> parents) {
+  public DefaultNode(
+      @NonNull String name, @NonNull List<String> stateNames, @NonNull Node... parents) {
+    this(name, stateNames, Arrays.asList(parents));
+  }
+
+  /**
+   * Constructs a node with a randomly generated identifier and a new state for each specified name.
+   *
+   * <p>The states are created by {@link NodeState#createStates(Node, List)}, so each receives a
+   * randomly generated identifier.
+   *
+   * @param name the name of the node
+   * @param stateNames the names of the states, in the order in which they are listed
+   * @param parents the parents of the node
+   * @throws NullPointerException if any argument is {@code null}
+   */
+  public DefaultNode(
+      @NonNull String name, @NonNull List<String> stateNames, @NonNull List<Node> parents) {
     this(UUID.randomUUID(), name, stateNames, parents);
   }
 
@@ -50,13 +69,36 @@ public final class DefaultNode extends AbstractBayesNode {
    * @param name the name of the node
    * @param stateNames the names of the states, in the order in which they are listed
    * @param parents the parents of the node
-   * @throws NullPointerException if {@code stateNames} or {@code parents} is {@code null}
+   * @throws NullPointerException if any argument is {@code null}
    */
-  public DefaultNode(Serializable id, String name, List<String> stateNames, List<Node> parents) {
+  public DefaultNode(
+      @NonNull Serializable id,
+      @NonNull String name,
+      @NonNull List<String> stateNames,
+      @NonNull List<Node> parents) {
     setId(id);
     setName(name);
     setParents(parents);
     setStates(NodeState.createStates(this, stateNames));
   }
 
+  /**
+   * Constructs a node with a new state for each specified name.
+   *
+   * <p>The states are created by {@link NodeState#createStates(Node, List)}, so each receives a
+   * randomly generated identifier.
+   *
+   * @param id the unique identifier of the node
+   * @param name the name of the node
+   * @param stateNames the names of the states, in the order in which they are listed
+   * @param parents the parents of the node
+   * @throws NullPointerException if any argument is {@code null}
+   */
+  public DefaultNode(
+      @NonNull Serializable id,
+      @NonNull String name,
+      @NonNull List<String> stateNames,
+      @NonNull Node... parents) {
+    this(id, name, stateNames, Arrays.asList(parents));
+  }
 }

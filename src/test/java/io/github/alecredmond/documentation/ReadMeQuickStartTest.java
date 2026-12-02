@@ -11,7 +11,6 @@ import io.github.alecredmond.export.network.BayesianNetwork;
 import io.github.alecredmond.export.network.BayesianNetworkBuilder;
 import io.github.alecredmond.export.network.cptdefinition.OrderedCptDefinition;
 import io.github.alecredmond.export.node.BinaryNode;
-import io.github.alecredmond.export.node.BinaryStateOrder;
 import io.github.alecredmond.export.node.DefaultBinaryNode;
 import io.github.alecredmond.export.probabilitytables.NetworkTable;
 import io.github.alecredmond.export.solver.DirectCptWriter;
@@ -68,12 +67,15 @@ class ReadMeQuickStartTest {
   @MethodSource("buildPackageConsumers")
   void commonTest(Consumer<ConstraintPackage> packageConsumer) {
     // ----- Create the nodes / Define the structure
-    BinaryStateOrder stateOrder = BinaryStateOrder.TRUE_FIRST;
-    BinaryNode rain = new DefaultBinaryNode("RAIN", stateOrder);
-    BinaryNode sprinkler = new DefaultBinaryNode("SPRINKLER", List.of(rain), stateOrder);
-    BinaryNode wetGrass = new DefaultBinaryNode("WET GRASS", List.of(rain, sprinkler), stateOrder);
 
-    // ----- Create a network builder
+    // Rain has no parents
+    BinaryNode rain = new DefaultBinaryNode("RAIN");
+    // Sprinkler is conditional on rain
+    BinaryNode sprinkler = new DefaultBinaryNode("SPRINKLER", rain);
+    // Wet grass is conditional on rain and sprinkler
+    BinaryNode wetGrass = new DefaultBinaryNode("WET GRASS", rain, sprinkler);
+
+    // Set the nodes in the builder
     BayesianNetworkBuilder builder =
         BayesianNetwork.builder()
             .setNetworkName("RAIN, SPRINKLER, WET GRASS")

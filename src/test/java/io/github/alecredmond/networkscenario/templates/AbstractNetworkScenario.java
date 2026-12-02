@@ -23,7 +23,7 @@ public abstract class AbstractNetworkScenario implements NetworkScenario {
   }
 
   protected Node defaultNode(String name, List<String> stateNames, Node... parents) {
-    return new DefaultNode(name, stateNames, Arrays.asList(parents));
+    return new DefaultNode(name, stateNames, parents);
   }
 
   protected final void addConstraint(

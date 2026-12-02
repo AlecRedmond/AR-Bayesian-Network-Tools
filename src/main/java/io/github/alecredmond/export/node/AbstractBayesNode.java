@@ -95,12 +95,10 @@ abstract class AbstractBayesNode implements Node {
    * {@inheritDoc}
    *
    * <p>The list is copied and wrapped in an unmodifiable view.
-   *
-   * @throws NullPointerException if {@code children} is {@code null}
    */
   @Override
   public void setChildren(List<Node> children) {
-    this.children = List.copyOf(children);
+    this.children = children == null ? null : List.copyOf(children);
   }
 
   /**
@@ -110,10 +108,9 @@ abstract class AbstractBayesNode implements Node {
    * children of the specified parents.
    *
    * @param parents the new parents of this node
-   * @throws NullPointerException if {@code parents} is {@code null}
    */
   public void setParents(List<Node> parents) {
-    this.parents = List.copyOf(parents);
+    this.parents = parents == null ? null : List.copyOf(parents);
   }
 
   /**
@@ -121,9 +118,8 @@ abstract class AbstractBayesNode implements Node {
    * states set previously are discarded.
    *
    * @param states the new states of this node, in order
-   * @throws NullPointerException if {@code states} is {@code null}
    */
   public void setStates(List<NodeState> states) {
-    this.states = List.copyOf(states);
+    this.states = states == null ? null : List.copyOf(states);
   }
 }

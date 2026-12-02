@@ -49,7 +49,11 @@ public class BayesianNetworkBuilderImpl implements BayesianNetworkBuilder {
     Map<Node, List<Node>> childMap = new LinkedHashMap<>();
     for (Node node : nodes) {
       childMap.putIfAbsent(node, new ArrayList<>());
-      for (Node parent : node.getParents()) {
+      List<Node> parents = node.getParents();
+      if (parents == null) {
+        throw new NullPointerException("Null parent list on node: " + node);
+      }
+      for (Node parent : parents) {
         childMap.putIfAbsent(parent, new ArrayList<>());
         childMap.get(parent).add(node);
       }

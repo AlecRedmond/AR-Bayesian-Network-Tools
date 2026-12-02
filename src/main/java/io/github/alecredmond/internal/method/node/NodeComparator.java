@@ -91,7 +91,7 @@ public class NodeComparator implements Comparator<Node> {
     throw new NetworkStructureException(
         "The children of node "
             + nodeName
-            + "(Network : "
+            + " (Network : "
             + networkName
             + ")"
             + "could not be processed. This implies one or more children create a cycle"

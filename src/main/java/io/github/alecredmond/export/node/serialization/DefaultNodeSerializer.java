@@ -4,6 +4,7 @@ import io.github.alecredmond.export.node.DefaultNode;
 import io.github.alecredmond.export.node.Node;
 import java.io.Serializable;
 import java.util.*;
+import org.apache.commons.lang3.SerializationException;
 import org.apache.commons.lang3.SerializationUtils;
 
 /**
@@ -22,7 +23,9 @@ public class DefaultNodeSerializer extends AbstractNodeSerializer<DefaultNode> {
 
   @Override
   public DefaultNode safeCastNode(Node node) {
-    return node instanceof DefaultNode defaultNode ? defaultNode : null;
+    if (node instanceof DefaultNode defaultNode) return defaultNode;
+    throw new SerializationException(
+        "Node %s was not of handled type %s".formatted(node, nodeClass().getName()));
   }
 
   @Override

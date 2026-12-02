@@ -24,6 +24,15 @@ import lombok.ToString;
 @ToString(callSuper = true)
 @EqualsAndHashCode(callSuper = true)
 public final class DefaultBinaryNode extends AbstractBayesNode implements BinaryNode {
+
+  /**
+   * The default state ordering of a {@code DefaultBinaryNode} if no argument is given in the
+   * constructor. This will set state 0 as {@code "TRUE"} and state 1 as {@code "FALSE"}.
+   *
+   * @see BinaryStateOrder
+   */
+  public static final BinaryStateOrder DEFAULT_ORDER = BinaryStateOrder.TRUE_FIRST;
+
   /** The name of the state that represents {@code true}. */
   public static final String TRUE_STATE_NAME = "TRUE";
 
@@ -37,29 +46,57 @@ public final class DefaultBinaryNode extends AbstractBayesNode implements Binary
   private NodeState trueState;
 
   /**
-   * Constructs a binary node with a randomly generated identifier, the specified name and parents,
-   * and the specified state order.
+   * Constructs a binary node with a randomly generated identifier, specified name, and parents. The
+   * states will be arranged in {@link #DEFAULT_ORDER}.
    *
    * @param name the name of the node
    * @param parents the parents of the node
-   * @param stateOrder the order in which the {@code "TRUE"} and {@code "FALSE"} states are listed
-   * @throws NullPointerException if {@code parents} or {@code stateOrder} is {@code null}
+   * @throws NullPointerException if any argument is {@code null}
    */
-  public DefaultBinaryNode(String name, List<Node> parents, BinaryStateOrder stateOrder) {
-    this(UUID.randomUUID(), name, parents, stateOrder);
+  public DefaultBinaryNode(@NonNull String name, @NonNull Node... parents) {
+    this(name, Arrays.asList(parents));
+  }
+
+  /**
+   * Constructs a binary node with a randomly generated identifier, specified name, and parents. The
+   * states will be arranged in {@link #DEFAULT_ORDER}.
+   *
+   * @param name the name of the node
+   * @param parents the parents of the node
+   * @throws NullPointerException if any argument is {@code null}
+   */
+  public DefaultBinaryNode(@NonNull String name, @NonNull List<Node> parents) {
+    this(DEFAULT_ORDER, name, parents);
+  }
+
+  /**
+   * Constructs a binary node with a randomly generated identifier, the specified name and parents,
+   * and the specified state order.
+   *
+   * @param stateOrder the order in which the {@code "TRUE"} and {@code "FALSE"} states are listed
+   * @param name the name of the node
+   * @param parents the parents of the node
+   * @throws NullPointerException if any argument is {@code null}
+   */
+  public DefaultBinaryNode(
+      @NonNull BinaryStateOrder stateOrder, @NonNull String name, @NonNull List<Node> parents) {
+    this(stateOrder, UUID.randomUUID(), name, parents);
   }
 
   /**
    * Constructs a binary node with the specified identifier, name, parents, and state order.
    *
+   * @param stateOrder the order in which the {@code "TRUE"} and {@code "FALSE"} states are listed
    * @param id the unique identifier of the node
    * @param name the name of the node
    * @param parents the parents of the node
-   * @param stateOrder the order in which the {@code "TRUE"} and {@code "FALSE"} states are listed
-   * @throws NullPointerException if {@code parents} or {@code stateOrder} is {@code null}
+   * @throws NullPointerException if any argument is {@code null}
    */
   public DefaultBinaryNode(
-      Serializable id, String name, List<Node> parents, BinaryStateOrder stateOrder) {
+      @NonNull BinaryStateOrder stateOrder,
+      @NonNull Serializable id,
+      @NonNull String name,
+      @NonNull List<Node> parents) {
     setId(id);
     setName(name);
     setParents(parents);
@@ -87,33 +124,33 @@ public final class DefaultBinaryNode extends AbstractBayesNode implements Binary
   }
 
   /**
+   * Constructs a binary node with a randomly generated identifier, the specified name and parents,
+   * and the specified state order.
+   *
+   * @param stateOrder the order in which the {@code "TRUE"} and {@code "FALSE"} states are listed
+   * @param name the name of the node
+   * @param parents the parents of the node
+   * @throws NullPointerException if any argument is {@code null}
+   */
+  public DefaultBinaryNode(
+      @NonNull BinaryStateOrder stateOrder, @NonNull String name, @NonNull Node... parents) {
+    this(stateOrder, name, Arrays.asList(parents));
+  }
+
+  /**
    * Constructs a binary node with the specified identifier, name and parents. Called during the
    * de-serialization process.
    *
    * @param id the unique identifier of the node
    * @param name the name of the node
    * @param parents the parents of the node
-   * @throws NullPointerException if {@code parents} or {@code stateOrder} is {@code null}
+   * @throws NullPointerException if any argument is {@code null}
    */
-  public DefaultBinaryNode(Serializable id, String name, List<Node> parents) {
+  public DefaultBinaryNode(
+      @NonNull Serializable id, @NonNull String name, @NonNull List<Node> parents) {
     setId(id);
     setName(name);
     setParents(parents);
-  }
-
-  /**
-   * Constructs a binary node with a randomly generated identifier, the specified name, no parents,
-   * and the specified state order.
-   *
-   * @param name the name of the node
-   * @param stateOrder the order in which the {@code "TRUE"} and {@code "FALSE"} states are listed
-   * @throws NullPointerException if {@code stateOrder} is {@code null}
-   */
-  public DefaultBinaryNode(String name, BinaryStateOrder stateOrder) {
-    setId(UUID.randomUUID());
-    setName(name);
-    setParents(List.of());
-    setStatesByOrder(stateOrder);
   }
 
   /**
@@ -168,7 +205,7 @@ public final class DefaultBinaryNode extends AbstractBayesNode implements Binary
     return order;
   }
 
-    @Override
+  @Override
   public NodeState trueState() {
     return trueState;
   }

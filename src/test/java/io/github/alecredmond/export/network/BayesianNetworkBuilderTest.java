@@ -23,10 +23,12 @@ import io.github.alecredmond.export.solver.constraint.ProbabilityConstraint;
 import io.github.alecredmond.internal.method.solver.constraint.types.marginalconstraint.ValidatedMarginalConstraint;
 import java.util.*;
 import java.util.stream.IntStream;
+import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
+@Slf4j
 class BayesianNetworkBuilderTest {
 
   BayesianNetworkBuilder builder;
@@ -46,10 +48,10 @@ class BayesianNetworkBuilderTest {
 
     @BeforeEach
     void setUpBinaryNodes() {
-      a = new DefaultBinaryNode("A", TRUE_FIRST);
-      b = new DefaultBinaryNode("B", List.of(a), TRUE_FIRST);
-      c = new DefaultBinaryNode("C", List.of(b), TRUE_FIRST);
-      d = new DefaultBinaryNode("D", List.of(c), TRUE_FIRST);
+      a = new DefaultBinaryNode(TRUE_FIRST, "A");
+      b = new DefaultBinaryNode(TRUE_FIRST, "B", List.of(a));
+      c = new DefaultBinaryNode(TRUE_FIRST, "C", List.of(b));
+      d = new DefaultBinaryNode(TRUE_FIRST, "D", List.of(c));
     }
 
     @Test
@@ -85,7 +87,7 @@ class BayesianNetworkBuilderTest {
 
     @Test
     void addNode_withStates_shouldSucceed() {
-      Node e = new DefaultNode("E", List.of("TRUE", "MAYBE", "FALSE"), List.of(a));
+      Node e = new DefaultNode("E", List.of("TRUE", "MAYBE", "FALSE"), a);
       builder.setNodes(a, e);
       BayesianNetwork net = builder.build(solver).orElseThrow();
 
@@ -138,20 +140,39 @@ class BayesianNetworkBuilderTest {
 
     @Test
     void addNode_withNullStatesCollection_shouldThrowException() {
-      assertThrows(NullPointerException.class, () -> new DefaultNode("E", null, List.of(a)));
+      DefaultNode e = new DefaultNode("E", List.of(), List.of(a));
+      e.setStates(null);
+      builder.setNodes(a, e);
+      log.info("", assertThrowsExactly(NullPointerException.class, () -> builder.build(solver)));
+    }
+
+    @Test
+    void addNode_withNullParents_shouldThrowException() {
+      DefaultNode e = new DefaultNode("E", List.of());
+      e.setParents(null);
+      a.setParents(List.of(e));
+      builder.setNodes(a, e);
+      log.info("", assertThrowsExactly(NullPointerException.class, () -> builder.build(solver)));
     }
 
     @Test
     void addNodes_gapInChain_shouldThrowStructureException() {
       builder.setNodes(a, b, d);
-      assertThrows(NetworkStructureException.class, () -> builder.build(solver));
+      log.info("", assertThrows(NetworkStructureException.class, () -> builder.build(solver)));
     }
 
     @Test
     void addCircularReference_shouldThrowStructureException() {
       b.setParents(List.of(a, d));
       builder.setNodes(a, b, c, d);
-      assertThrows(NetworkStructureException.class, () -> builder.build(solver));
+      log.info("", assertThrows(NetworkStructureException.class, () -> builder.build(solver)));
+    }
+
+    @Test
+    void addDisconnectedRootNode_shouldThrowStructureException() {
+      Node e = new DefaultNode(UUID.randomUUID(), "E", List.of("YES", "NO", "MAYBE"));
+      builder.setNodes(a, b, c, d, e);
+      log.info("", assertThrows(NetworkStructureException.class, () -> builder.build(solver)));
     }
   }
 
@@ -165,10 +186,10 @@ class BayesianNetworkBuilderTest {
 
     @BeforeEach
     void setUpBinaryNodes() {
-      a = new DefaultBinaryNode("A", TRUE_FIRST);
-      b = new DefaultBinaryNode("B", List.of(a), TRUE_FIRST);
-      c = new DefaultBinaryNode("C", List.of(b), TRUE_FIRST);
-      d = new DefaultBinaryNode("D", List.of(c), TRUE_FIRST);
+      a = new DefaultBinaryNode("A");
+      b = new DefaultBinaryNode("B", List.of(a));
+      c = new DefaultBinaryNode("C", List.of(b));
+      d = new DefaultBinaryNode("D", List.of(c));
       builder.setNodes(a, b, c, d);
     }
 
@@ -190,7 +211,7 @@ class BayesianNetworkBuilderTest {
 
     @Test
     void addConstraint_prior_forNonExistentState_shouldThrowException() {
-      BinaryNode e = new DefaultBinaryNode("E", TRUE_FIRST);
+      BinaryNode e = new DefaultBinaryNode(TRUE_FIRST, "E");
       assertThrows(
           ConstraintValidationException.class, () -> builder.addConstraint(e.trueState(), 0.5));
     }
@@ -222,7 +243,7 @@ class BayesianNetworkBuilderTest {
 
     @Test
     void addConstraint_conditional_nonExistentEventState_shouldThrowException() {
-      BinaryNode e = new DefaultBinaryNode("E", TRUE_FIRST);
+      BinaryNode e = new DefaultBinaryNode(TRUE_FIRST, "E");
       assertThrows(
           ConstraintValidationException.class,
           () -> builder.addConstraint(e.trueState(), List.of(a.trueState()), 0.5));
@@ -230,7 +251,7 @@ class BayesianNetworkBuilderTest {
 
     @Test
     void addConstraint_conditional_nonExistentConditionState_shouldThrowException() {
-      BinaryNode e = new DefaultBinaryNode("E", TRUE_FIRST);
+      BinaryNode e = new DefaultBinaryNode(TRUE_FIRST, "E");
       assertThrows(
           ConstraintValidationException.class,
           () -> builder.addConstraint(b.trueState(), List.of(e.trueState()), 0.5));
