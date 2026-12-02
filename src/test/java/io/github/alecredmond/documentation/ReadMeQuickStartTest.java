@@ -67,6 +67,8 @@ class ReadMeQuickStartTest {
   @MethodSource("buildPackageConsumers")
   void commonTest(Consumer<ConstraintPackage> packageConsumer) {
     // ----- Create the nodes / Define the structure
+    BayesianNetworkBuilder builder =
+        BayesianNetwork.builder().setNetworkName("RAIN, SPRINKLER, WET GRASS");
 
     // Rain has no parents
     BinaryNode rain = new DefaultBinaryNode("RAIN");
@@ -74,12 +76,8 @@ class ReadMeQuickStartTest {
     BinaryNode sprinkler = new DefaultBinaryNode("SPRINKLER", rain);
     // Wet grass is conditional on rain and sprinkler
     BinaryNode wetGrass = new DefaultBinaryNode("WET GRASS", rain, sprinkler);
-
     // Set the nodes in the builder
-    BayesianNetworkBuilder builder =
-        BayesianNetwork.builder()
-            .setNetworkName("RAIN, SPRINKLER, WET GRASS")
-            .setNodes(rain, sprinkler, wetGrass);
+    builder.setNodes(rain, sprinkler, wetGrass);
 
     // ----- Constrain the network
     packageConsumer.accept(new ConstraintPackage(builder, rain, sprinkler, wetGrass));
