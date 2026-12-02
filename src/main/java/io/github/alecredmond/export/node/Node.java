@@ -73,20 +73,4 @@ public interface Node extends CartesianVariable {
    * @param children the new children of this node
    */
   void setChildren(List<Node> children);
-
-  /**
-   * Returns the state of this node that has the specified name.
-   *
-   * @param stateName the name of the requested state
-   * @return the state with the specified name, or {@code null} if this node has no such state
-   */
-  NodeState getStateByName(String stateName);
-
-  /**
-   * Returns the state of this node that has the specified identifier.
-   *
-   * @param stateId the identifier of the requested state
-   * @return the state with the specified identifier, or {@code null} if this node has no such state
-   */
-  NodeState getStateById(Serializable stateId);
 }

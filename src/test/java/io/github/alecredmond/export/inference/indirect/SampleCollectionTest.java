@@ -222,8 +222,8 @@ class SampleCollectionTest {
 
     @Test
     void testZeroSamples() {
-      BinaryNode x = new DefaultBinaryNode("X", TRUE_FIRST);
-      BinaryNode y = new DefaultBinaryNode("Y", List.of(x), TRUE_FIRST);
+      BinaryNode x = new DefaultBinaryNode(TRUE_FIRST, "X");
+      BinaryNode y = new DefaultBinaryNode(TRUE_FIRST, "Y", List.of(x));
       BayesianNetwork net =
           BayesianNetwork.builder()
               .setNodes(x, y)

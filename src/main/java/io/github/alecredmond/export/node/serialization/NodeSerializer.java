@@ -4,6 +4,7 @@ import io.github.alecredmond.export.node.Node;
 import io.github.alecredmond.internal.serialization.NodeSerializers;
 import java.io.Serializable;
 import java.util.List;
+import lombok.NonNull;
 import org.apache.commons.lang3.SerializationException;
 
 /**
@@ -46,20 +47,8 @@ public interface NodeSerializer<T extends Node> {
    * @throws SerializationException if the node was not of the handled type
    */
   default SerializedNode serialize(Node node, double[] cptProbabilities) {
-    T t = safeCastNode(node);
-    if (t != null) return serializeGeneric(t, cptProbabilities);
-    throw new SerializationException(
-        "Node " + node + " was not of expected type " + nodeClass().getName());
+    return serializeGeneric(safeCastNode(node), cptProbabilities);
   }
-
-  /**
-   * Converts the specified node to the type handled by this serializer.
-   *
-   * @param node the node to convert
-   * @return the node as the type handled by this serializer, or {@code null} if the node is not an
-   *     instance of that type
-   */
-  T safeCastNode(Node node);
 
   /**
    * Converts a node of the type handled by this serializer to its serialized form.
@@ -70,6 +59,16 @@ public interface NodeSerializer<T extends Node> {
    * @return the serialized form of the node
    */
   SerializedNode serializeGeneric(T node, double[] cptProbabilities);
+
+  /**
+   * Converts the specified node to the type handled by this serializer.
+   *
+   * @param node the node to convert
+   * @return the node as the type handled by this serializer.
+   * @throws SerializationException if the node cannot be cast to the handled type
+   */
+  @NonNull
+  T safeCastNode(Node node);
 
   /**
    * Returns the type of node handled by this serializer.

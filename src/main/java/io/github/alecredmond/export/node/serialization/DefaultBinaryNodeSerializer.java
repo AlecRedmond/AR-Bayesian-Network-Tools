@@ -4,6 +4,7 @@ import io.github.alecredmond.export.node.DefaultBinaryNode;
 import io.github.alecredmond.export.node.Node;
 import java.io.Serializable;
 import java.util.List;
+import org.apache.commons.lang3.SerializationException;
 import org.apache.commons.lang3.SerializationUtils;
 
 /**
@@ -25,7 +26,9 @@ public final class DefaultBinaryNodeSerializer extends AbstractNodeSerializer<De
 
   @Override
   public DefaultBinaryNode safeCastNode(Node node) {
-    return node instanceof DefaultBinaryNode binaryNode ? binaryNode : null;
+    if (node instanceof DefaultBinaryNode binaryNode) return binaryNode;
+    throw new SerializationException(
+        "Node %s was not of handled type %s".formatted(node, nodeClass().getName()));
   }
 
   @Override
